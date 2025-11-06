@@ -1,0 +1,19 @@
+# Universal Database MCP Server Requirements
+
+# Core MCP and FastAPI components
+fastmcp>=0.4.0
+mcp>=1.0.0
+fastapi>=0.104.0
+pydantic>=2.0.0
+uvicorn[standard]>=0.25.0
+starlette>=0.37.0
+
+# Database drivers
+asyncpg>=0.29.0          # PostgreSQL
+aiomysql>=0.2.0          # MySQL
+aiosqlite>=0.20.0        # SQLite
+
+# Additional dependencies
+python-multipart>=0.0.6  # For form data handling
+jinja2>=3.1.0            # Template engine (if needed)
+httpx>=0.25.0            # HTTP client for testing

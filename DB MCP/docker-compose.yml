@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  # Universal Database MCP Server with FastAPI and Frontend
+  db-mcp-server:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: universal-db-mcp-server
+    ports:
+      - "8001:8001"  # Frontend UI
+      - "8002:8002"  # Backend API + MCP
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONPATH=/app
+      - DATABASE_URL_POSTGRES=postgresql://testuser:testpass@postgres:5432/testdb
+      - DATABASE_URL_MYSQL=mysql://testuser:testpass@mysql:3306/testdb
+    volumes:
+      - ./server:/app/server:ro  # Read-only for security
+      - ./frontend:/app/frontend:ro
+      - ./example-clients:/app/example-clients:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - db-mcp-network
+
+  # PostgreSQL database for testing
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-test-db
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - db-mcp-network
+
+  # MySQL database for testing  
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-test-db
+    environment:
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-scripts/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "testuser", "-ptestpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - db-mcp-network
+
+  # SQLite example (file-based, no separate container needed)
+  # Connection string: sqlite:///app/data/example.db
+
+  # Optional: Adminer for database administration
+  adminer:
+    image: adminer:latest
+    container_name: db-admin-ui
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: pepa-linha-dark
+    depends_on:
+      - postgres
+      - mysql
+    restart: unless-stopped
+    networks:
+      - db-mcp-network
+
+volumes:
+  postgres_data:
+    driver: local
+  mysql_data:
+    driver: local
+
+networks:
+  db-mcp-network:
+    driver: bridge
+    name: universal-db-mcp

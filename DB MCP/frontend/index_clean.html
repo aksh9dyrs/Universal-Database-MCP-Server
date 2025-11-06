@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 AI-Powered Database Explorer</title>
+    <!-- Add Google Fonts for better typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e6ed;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            33% { transform: translateX(-30px) translateY(-20px); }
+            66% { transform: translateX(20px) translateY(-30px); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(118, 75, 162, 0.5)); }
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: rgba(224, 230, 237, 0.8);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideInUp 0.6s ease-out;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        
+        .section:hover::before {
+            opacity: 1;
+        }
+        
+        .section h3 {
+            margin: 0 0 20px 0;
+            color: #f8fafc;
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e0e6ed;
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        input[type="text"]::placeholder, textarea::placeholder {
+            color: rgba(224, 230, 237, 0.5);
+        }
+        
+        .primary-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .primary-button:active {
+            transform: translateY(0);
+        }
+        
+        .status-display {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .status-display.success {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid rgba(72, 187, 120, 0.3);
+            color: #48bb78;
+        }
+        
+        .status-display.error {
+            background: rgba(245, 101, 101, 0.1);
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            color: #f56565;
+        }
+        
+        .status-display.info {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+        }
+        
+        /* AI Insights Styles */
+        .ai-insights {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .loading-animation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .insight-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .insight-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        
+        .insight-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .insight-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+        
+        .insight-title {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .insight-content {
+            color: rgba(224, 230, 237, 0.8);
+            line-height: 1.6;
+        }
+        
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.1);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            color: rgba(224, 230, 237, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        /* Recommendations Grid */
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .recommendation-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .recommendation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
+        
+        .recommendation-card:hover::before {
+            left: 100%;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-icon {
+            font-size: 1.8rem;
+            margin-right: 12px;
+        }
+        
+        .recommendation-title {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 1.1rem;
+        }
+        
+        .recommendation-description {
+            color: rgba(224, 230, 237, 0.8);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .recommendation-query {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            overflow-x: auto;
+        }
+        
+        /* Query Runner Styles */
+        .query-runner {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .query-display h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        
+        .query-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .execute-button {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .execute-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.3);
+        }
+        
+        .explain-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .explain-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .results-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .disconnect-button {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .disconnect-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(229, 62, 62, 0.3);
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .results-table th, .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-table th {
+            background: rgba(102, 126, 234, 0.2);
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        
+        .results-table td {
+            color: rgba(224, 230, 237, 0.9);
+        }
+        
+        .results-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .error {
+            color: #f56565;
+            background: rgba(245, 101, 101, 0.1);
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .info {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI-Powered Database Explorer</h1>
+        <p class="subtitle">Intelligent database analysis with automatic insights and recommendations</p>
+        
+        <!-- Database Connection Section -->
+        <div class="section">
+            <h3>🔗 Connect to Your Database</h3>
+            <div style="margin-bottom: 20px;">
+                <label for="dbUrl" style="display: block; margin-bottom: 8px; font-weight: bold;">Database Connection URL:</label>
+                <input type="text" id="dbUrl" placeholder="mcp://postgresql://user:pass@host:port/database" 
+                       value="mcp://postgresql://postgres:NewPassword@localhost:5111/postgres">
+                <button id="aiConnectBtn" onclick="aiConnectAndAnalyze()" class="primary-button">
+                    🤖 Connect & Analyze
+                </button>
+            </div>
+            
+            <div id="connectionStatus" class="status-display"></div>
+        </div>
+        
+        <!-- AI Analysis Section -->
+        <div class="section" id="aiAnalysisSection" style="display: none;">
+            <h3>🧠 AI Database Analysis</h3>
+            <div id="aiInsights" class="ai-insights">
+                <div class="loading-animation">
+                    <div class="spinner"></div>
+                    <p>AI is analyzing your database...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Database Overview Section -->
+        <div class="section" id="databaseOverviewSection" style="display: none;">
+            <h3>📊 Database Overview</h3>
+            <div id="databaseMetrics" class="metrics-grid"></div>
+        </div>
+        
+        <!-- Smart Query Recommendations -->
+        <div class="section" id="queryRecommendationsSection" style="display: none;">
+            <h3>💡 AI Query Recommendations</h3>
+            <div id="queryRecommendations" class="recommendations-grid"></div>
+        </div>
+        
+        <!-- Interactive Query Runner -->
+        <div class="section" id="queryRunnerSection" style="display: none;">
+            <h3>🔍 Execute Recommended Queries</h3>
+            <div id="queryRunner" class="query-runner">
+                <div class="query-display">
+                    <h4>Current Query:</h4>
+                    <div id="currentQuery" class="code-block"></div>
+                    <div class="query-actions">
+                        <button id="executeBtn" onclick="executeCurrentQuery()" class="execute-button">
+                            ▶️ Execute Query
+                        </button>
+                        <button id="explainBtn" onclick="explainCurrentQuery()" class="explain-button">
+                            🔍 Explain Query
+                        </button>
+                    </div>
+                </div>
+                <div id="queryResults" class="results-container"></div>
+            </div>
+        </div>
+        
+        <!-- Disconnect Section -->
+        <div class="section" id="disconnectSection" style="display: none;">
+            <button id="disconnectBtn" onclick="disconnectFromDatabase()" class="disconnect-button">
+                🔌 Disconnect
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // AI-Powered Database Explorer
+        let currentConnectionId = null;
+        let isConnected = false;
+        let databaseInfo = null;
+        let currentQuery = null;
+        
+        // Dynamic server configuration
+        const SERVER_CONFIG = {
+            baseUrl: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+                ? `http://${window.location.hostname}:8002`
+                : 'http://localhost:8002',
+            endpoints: {
+                connect: '/api/connect',
+                disconnect: '/api/disconnect', 
+                query: '/api/query',
+                explain: '/api/explain',
+                status: '/api/status'
+            }
+        };
+        
+        console.log('🤖 AI Database Explorer initialized:', SERVER_CONFIG);
+
+        // AI-Powered Database Connection and Analysis
+        async function aiConnectAndAnalyze() {
+            const dbUrl = document.getElementById('dbUrl').value;
+            const statusDiv = document.getElementById('connectionStatus');
+            
+            if (!dbUrl) {
+                showStatus('Please enter a database connection URL', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('🤖 Connecting to database...', 'info');
+                
+                // Step 1: Connect to database
+                const connectResult = await callAPI('connect', { connection_string: dbUrl });
+                currentConnectionId = connectResult.conn_id;
+                isConnected = true;
+                
+                showStatus(`✅ Connected to ${connectResult.database_type} database`, 'success');
+                
+                // Step 2: Show AI analysis section
+                document.getElementById('aiAnalysisSection').style.display = 'block';
+                
+                // Step 3: Analyze database with AI
+                await performAIAnalysis(connectResult.database_type);
+                
+                // Step 4: Show other sections
+                document.getElementById('databaseOverviewSection').style.display = 'block';
+                document.getElementById('queryRecommendationsSection').style.display = 'block';
+                document.getElementById('queryRunnerSection').style.display = 'block';
+                document.getElementById('disconnectSection').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Connection failed:', error);
+                showStatus(`❌ Connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        // AI Analysis Functions
+        async function performAIAnalysis(databaseType) {
+            const aiInsightsDiv = document.getElementById('aiInsights');
+            
+            try {
+                // Show loading animation
+                aiInsightsDiv.innerHTML = `
+                    <div class="loading-animation">
+                        <div class="spinner"></div>
+                        <p>🤖 AI is analyzing your ${databaseType} database...</p>
+                    </div>
+                `;
+                
+                // Step 1: Get database schema information
+                const schemaQuery = generateSchemaQuery(databaseType);
+                const schemaResult = await callAPI('query', { 
+                    conn_id: currentConnectionId, 
+                    query: schemaQuery 
+                });
+                
+                // Step 2: Generate AI insights
+                databaseInfo = {
+                    type: databaseType,
+                    schema: schemaResult,
+                    metrics: {}
+                };
+                
+                await displayAIInsights(databaseInfo);
+                await displayDatabaseMetrics(databaseInfo);
+                await generateQueryRecommendations(databaseInfo);
+                
+            } catch (error) {
+                console.error('AI Analysis failed:', error);
+                aiInsightsDiv.innerHTML = `
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <span class="insight-icon">⚠️</span>
+                            <span class="insight-title">Analysis Error</span>
+                        </div>
+                        <div class="insight-content">
+                            Unable to complete AI analysis: ${error.message}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function displayAIInsights(dbInfo) {
+            const aiInsightsDiv = document.getElementById('aiInsights');
+            
+            const insights = generateAIInsights(dbInfo);
+            
+            let insightsHTML = '';
+            insights.forEach(insight => {
+                insightsHTML += `
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <span class="insight-icon">${insight.icon}</span>
+                            <span class="insight-title">${insight.title}</span>
+                        </div>
+                        <div class="insight-content">${insight.content}</div>
+                    </div>
+                `;
+            });
+            
+            aiInsightsDiv.innerHTML = insightsHTML;
+        }
+
+        function generateAIInsights(dbInfo) {
+            const insights = [];
+            const tableCount = dbInfo.schema?.length || 0;
+            
+            // Database Type Insight
+            const dbTypeInsights = {
+                'postgresql': {
+                    icon: '🐘',
+                    title: 'PostgreSQL Database Detected',
+                    content: 'This is a PostgreSQL database, known for its reliability and advanced features like JSONB, full-text search, and excellent performance for complex queries. PostgreSQL excels in OLTP workloads and analytical queries.'
+                },
+                'mysql': {
+                    icon: '🐬',
+                    title: 'MySQL Database Detected',
+                    content: 'This is a MySQL database, popular for web applications and known for its speed, reliability, and ease of use. MySQL is excellent for read-heavy workloads and web-scale applications.'
+                },
+                'sqlite': {
+                    icon: '💾',
+                    title: 'SQLite Database Detected',
+                    content: 'This is an SQLite database, a lightweight, file-based database perfect for development, testing, and applications that need a simple, embedded database solution.'
+                }
+            };
+            
+            if (dbTypeInsights[dbInfo.type]) {
+                insights.push(dbTypeInsights[dbInfo.type]);
+            }
+            
+            // Schema Analysis
+            if (tableCount > 0) {
+                let schemaInsight = '';
+                if (tableCount <= 5) {
+                    schemaInsight = `This appears to be a small to medium database with ${tableCount} tables. Perfect for focused analysis and quick insights.`;
+                } else if (tableCount <= 20) {
+                    schemaInsight = `This is a well-structured database with ${tableCount} tables, indicating a mature application with organized data architecture.`;
+                } else {
+                    schemaInsight = `This is a large, complex database with ${tableCount} tables, suggesting an enterprise-level application with rich data relationships.`;
+                }
+                
+                insights.push({
+                    icon: '📊',
+                    title: 'Schema Analysis',
+                    content: schemaInsight
+                });
+            }
+            
+            // AI Recommendations
+            insights.push({
+                icon: '🤖',
+                title: 'AI Recommendations',
+                content: 'Based on the database structure, I\'ve generated optimized queries to help you explore the most important aspects of your data. These queries are tailored specifically for your database schema.'
+            });
+            
+            return insights;
+        }
+
+        async function displayDatabaseMetrics(dbInfo) {
+            const metricsDiv = document.getElementById('databaseMetrics');
+            
+            let metricsHTML = '';
+            
+            // Table count metric
+            const tableCount = dbInfo.schema?.length || 0;
+            metricsHTML += `
+                <div class="metric-card">
+                    <div class="metric-value">${tableCount}</div>
+                    <div class="metric-label">Tables</div>
+                </div>
+            `;
+            
+            // Database type metric
+            metricsHTML += `
+                <div class="metric-card">
+                    <div class="metric-value">${dbInfo.type.toUpperCase()}</div>
+                    <div class="metric-label">Database Type</div>
+                </div>
+            `;
+            
+            // Connection status
+            metricsHTML += `
+                <div class="metric-card">
+                    <div class="metric-value">✅</div>
+                    <div class="metric-label">Connected</div>
+                </div>
+            `;
+            
+            // AI Analysis status
+            metricsHTML += `
+                <div class="metric-card">
+                    <div class="metric-value">🤖</div>
+                    <div class="metric-label">AI Ready</div>
+                </div>
+            `;
+            
+            metricsDiv.innerHTML = metricsHTML;
+        }
+
+        async function generateQueryRecommendations(dbInfo) {
+            const recommendationsDiv = document.getElementById('queryRecommendations');
+            
+            const recommendations = [
+                {
+                    icon: '📋',
+                    title: 'Explore All Tables',
+                    description: 'Get an overview of all tables in your database with their types and basic information.',
+                    query: generateSchemaQuery(dbInfo.type)
+                },
+                {
+                    icon: '🔍',
+                    title: 'Sample Data Preview',
+                    description: 'View sample data from the first table to understand the data structure.',
+                    query: generateSampleDataQuery(dbInfo)
+                },
+                {
+                    icon: '📊',
+                    title: 'Data Analysis',
+                    description: 'Analyze data patterns and get insights from your most populated tables.',
+                    query: generateAnalysisQuery(dbInfo)
+                }
+            ];
+            
+            let recommendationsHTML = '';
+            recommendations.forEach((rec, index) => {
+                recommendationsHTML += `
+                    <div class="recommendation-card" onclick="selectRecommendation(${index})">
+                        <div class="recommendation-header">
+                            <span class="recommendation-icon">${rec.icon}</span>
+                            <span class="recommendation-title">${rec.title}</span>
+                        </div>
+                        <div class="recommendation-description">${rec.description}</div>
+                        <div class="recommendation-query">${rec.query}</div>
+                    </div>
+                `;
+            });
+            
+            recommendationsDiv.innerHTML = recommendationsHTML;
+            
+            // Store recommendations globally
+            window.queryRecommendations = recommendations;
+            
+            // Auto-select first recommendation
+            selectRecommendation(0);
+        }
+
+        function selectRecommendation(index) {
+            const recommendation = window.queryRecommendations[index];
+            currentQuery = recommendation.query;
+            
+            // Update current query display
+            document.getElementById('currentQuery').textContent = currentQuery;
+            
+            // Highlight selected recommendation
+            document.querySelectorAll('.recommendation-card').forEach((card, i) => {
+                if (i === index) {
+                    card.style.borderColor = '#667eea';
+                    card.style.background = 'rgba(102, 126, 234, 0.1)';
+                } else {
+                    card.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    card.style.background = 'rgba(255, 255, 255, 0.05)';
+                }
+            });
+        }
+
+        async function executeCurrentQuery() {
+            if (!currentQuery || !currentConnectionId) {
+                showStatus('No query selected or not connected', 'error');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('queryResults');
+            const executeBtn = document.getElementById('executeBtn');
+            
+            try {
+                executeBtn.disabled = true;
+                executeBtn.textContent = '⏳ Executing...';
+                
+                resultsDiv.innerHTML = '<div class="loading-animation"><div class="spinner"></div><p>Executing query...</p></div>';
+                
+                const result = await callAPI('query', {
+                    conn_id: currentConnectionId,
+                    query: currentQuery
+                });
+                
+                displayQueryResults(result);
+                
+            } catch (error) {
+                console.error('Query execution failed:', error);
+                resultsDiv.innerHTML = `<div class="error">❌ Query failed: ${error.message}</div>`;
+            } finally {
+                executeBtn.disabled = false;
+                executeBtn.textContent = '▶️ Execute Query';
+            }
+        }
+
+        async function explainCurrentQuery() {
+            if (!currentQuery || !currentConnectionId) {
+                showStatus('No query selected or not connected', 'error');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('queryResults');
+            const explainBtn = document.getElementById('explainBtn');
+            
+            try {
+                explainBtn.disabled = true;
+                explainBtn.textContent = '⏳ Analyzing...';
+                
+                resultsDiv.innerHTML = '<div class="loading-animation"><div class="spinner"></div><p>Analyzing query execution plan...</p></div>';
+                
+                const explanation = generateQueryExplanation(currentQuery, databaseInfo.type);
+                resultsDiv.innerHTML = `
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <span class="insight-icon">🔍</span>
+                            <span class="insight-title">Query Analysis</span>
+                        </div>
+                        <div class="insight-content">${explanation}</div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Query explanation failed:', error);
+                resultsDiv.innerHTML = `<div class="error">❌ Analysis failed: ${error.message}</div>`;
+            } finally {
+                explainBtn.disabled = false;
+                explainBtn.textContent = '🔍 Explain Query';
+            }
+        }
+
+        function displayQueryResults(results) {
+            const resultsDiv = document.getElementById('queryResults');
+            
+            if (!results || results.length === 0) {
+                resultsDiv.innerHTML = '<div class="info">Query executed successfully but returned no results.</div>';
+                return;
+            }
+            
+            // Create table
+            let tableHTML = '<table class="results-table"><thead><tr>';
+            
+            // Headers
+            const headers = Object.keys(results[0]);
+            headers.forEach(header => {
+                tableHTML += `<th>${header}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+            
+            // Rows (limit to first 50 for performance)
+            const limitedResults = results.slice(0, 50);
+            limitedResults.forEach(row => {
+                tableHTML += '<tr>';
+                headers.forEach(header => {
+                    const value = row[header];
+                    tableHTML += `<td>${value !== null && value !== undefined ? value : '<em>null</em>'}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            
+            tableHTML += '</tbody></table>';
+            
+            if (results.length > 50) {
+                tableHTML += `<p class="info">Showing first 50 of ${results.length} results.</p>`;
+            }
+            
+            resultsDiv.innerHTML = tableHTML;
+        }
+
+        async function disconnectFromDatabase() {
+            if (!currentConnectionId) return;
+            
+            try {
+                await callAPI('disconnect', { conn_id: currentConnectionId });
+                
+                // Reset state
+                currentConnectionId = null;
+                isConnected = false;
+                databaseInfo = null;
+                currentQuery = null;
+                
+                // Hide sections
+                document.getElementById('aiAnalysisSection').style.display = 'none';
+                document.getElementById('databaseOverviewSection').style.display = 'none';
+                document.getElementById('queryRecommendationsSection').style.display = 'none';
+                document.getElementById('queryRunnerSection').style.display = 'none';
+                document.getElementById('disconnectSection').style.display = 'none';
+                
+                showStatus('Disconnected successfully', 'info');
+                
+            } catch (error) {
+                console.error('Disconnect failed:', error);
+                showStatus(`Disconnect failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Utility Functions
+        async function callAPI(endpoint, data) {
+            const url = SERVER_CONFIG.baseUrl + SERVER_CONFIG.endpoints[endpoint];
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`API call failed: ${response.status} - ${errorText}`);
+            }
+            
+            return await response.json();
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('connectionStatus');
+            statusDiv.className = `status-display ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        function generateSchemaQuery(databaseType) {
+            switch (databaseType.toLowerCase()) {
+                case 'postgresql':
+                case 'postgres':
+                    return `SELECT table_name, table_type 
+                           FROM information_schema.tables 
+                           WHERE table_schema = 'public' 
+                           ORDER BY table_name;`;
+                case 'mysql':
+                    return `SELECT table_name, table_type 
+                           FROM information_schema.tables 
+                           WHERE table_schema = DATABASE() 
+                           ORDER BY table_name;`;
+                case 'sqlite':
+                    return `SELECT name as table_name, type as table_type 
+                           FROM sqlite_master 
+                           WHERE type IN ('table', 'view')
+                           ORDER BY name;`;
+                default:
+                    return `SELECT table_name, table_type 
+                           FROM information_schema.tables 
+                           ORDER BY table_name;`;
+            }
+        }
+
+        function generateSampleDataQuery(dbInfo) {
+            if (!dbInfo.schema || dbInfo.schema.length === 0) {
+                return 'SELECT 1 as sample;';
+            }
+            
+            const firstTable = dbInfo.schema[0].table_name;
+            return `SELECT * FROM ${firstTable} LIMIT 5;`;
+        }
+
+        function generateAnalysisQuery(dbInfo) {
+            switch (dbInfo.type.toLowerCase()) {
+                case 'postgresql':
+                case 'postgres':
+                    return `SELECT schemaname, tablename, n_tup_ins, n_tup_upd, n_tup_del 
+                           FROM pg_stat_user_tables 
+                           ORDER BY n_tup_ins DESC 
+                           LIMIT 10;`;
+                case 'mysql':
+                    return `SELECT table_name, table_rows, data_length, index_length 
+                           FROM information_schema.tables 
+                           WHERE table_schema = DATABASE() 
+                           ORDER BY table_rows DESC 
+                           LIMIT 10;`;
+                case 'sqlite':
+                    return `SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name;`;
+                default:
+                    return `SELECT table_name FROM information_schema.tables LIMIT 10;`;
+            }
+        }
+
+        function generateQueryExplanation(query, databaseType) {
+            const lowerQuery = query.toLowerCase();
+            
+            if (lowerQuery.includes('select') && lowerQuery.includes('information_schema')) {
+                return `This is a metadata query that explores the database structure. It queries the information_schema to understand what tables, columns, and other database objects exist. This is perfect for getting familiar with your ${databaseType} database schema.`;
+            } else if (lowerQuery.includes('limit')) {
+                return `This query includes a LIMIT clause to restrict the number of results returned, which is great for performance when exploring large datasets. It will give you a sample of the data without overwhelming the interface.`;
+            } else if (lowerQuery.includes('count')) {
+                return `This is an aggregation query using COUNT, which will give you statistical information about your data. These types of queries are excellent for understanding data volume and patterns.`;
+            } else {
+                return `This ${databaseType} query has been optimized for your specific database type and schema. It's designed to provide meaningful insights into your data structure and content.`;
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🤖 AI-Powered Database Explorer loaded and ready!');
+        });
+    </script>
+</body>
+</html>
